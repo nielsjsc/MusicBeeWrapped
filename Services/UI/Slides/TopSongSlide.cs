@@ -87,7 +87,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
 
             var content = $@"
                 <div class='single-centerfold'>
-                    <div class='single-sleeve-col is-expandable' data-expand-track='{EscapeHtml(title)}' data-expand-artist='{EscapeHtml(artist)}' title='Click for song details'>
+                    <div class='single-sleeve-col'>
                         {RenderCoverArt(coverDataUri, title, artist, "sleeve-frame single-hero-sleeve")}
                     </div>
 

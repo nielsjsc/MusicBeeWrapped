@@ -133,8 +133,10 @@ namespace MusicBeeWrapped.Services.UI.Slides
 
         .collage-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-            gap: 6px;
+            grid-template-columns: repeat(auto-fill, 88px);
+            grid-auto-rows: 88px;
+            justify-content: space-between;
+            gap: 8px;
             max-height: calc(100vh - 235px);
             overflow-y: auto;
             padding-right: 4px;
@@ -150,20 +152,18 @@ namespace MusicBeeWrapped.Services.UI.Slides
 
         .collage-tile {
             position: relative;
-            aspect-ratio: 1 / 1;
-            width: 100%;
+            width: 88px;
+            height: 88px;
             border: 1px solid var(--rule);
             background: var(--bg-card);
             padding: 0;
             cursor: pointer;
             overflow: hidden;
-            transition: transform 0.16s ease, border-color 0.16s ease, z-index 0s;
+            transition: border-color 0.16s ease;
         }
 
         .collage-tile:hover {
-            transform: scale(1.06);
             border-color: var(--accent);
-            z-index: 4;
         }
 
         .collage-tile img {
@@ -225,8 +225,13 @@ namespace MusicBeeWrapped.Services.UI.Slides
 
         @media (max-width: 680px) {
             .collage-grid {
-                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-                gap: 4px;
+                grid-template-columns: repeat(auto-fill, 68px);
+                grid-auto-rows: 68px;
+                gap: 6px;
+            }
+            .collage-tile {
+                width: 68px;
+                height: 68px;
             }
         }";
         }
