@@ -123,7 +123,7 @@ namespace MusicBeeWrapped
             TotalTracks = plays.Count;
             TotalUniqueArtists = plays.Select(p => p.Artist).Distinct().Count();
             TotalUniqueAlbums = plays.Select(p => p.Album).Distinct().Count();
-            TotalHours = Math.Round(plays.Sum(p => p.PlayDuration) / 3600.0, 1);
+            TotalHours = Math.Round(plays.Sum(p => p.EffectivePlaySeconds) / 3600.0, 1);
 
             int totalDays = Math.Max(1, (endDate.Date - startDate.Date).Days + 1);
             AverageTracksPerDay = Math.Round((double)TotalTracks / totalDays, 1);
@@ -175,7 +175,7 @@ namespace MusicBeeWrapped
                 .GroupBy(p => string.IsNullOrEmpty(p.Genre) ? "Unknown Genre" : p.Genre)
                 .Select(g => new { 
                     Genre = g.Key, 
-                    TotalDuration = g.Sum(p => p.PlayDuration) 
+                    TotalDuration = g.Sum(p => p.EffectivePlaySeconds) 
                 })
                 .OrderByDescending(x => x.TotalDuration)
                 .ToList();
@@ -324,7 +324,7 @@ namespace MusicBeeWrapped
             // Calculate daily listening minutes for legacy support
             DailyListeningMinutes = plays
                 .GroupBy(p => p.DateString)
-                .ToDictionary(g => g.Key, g => Math.Round(g.Sum(p => p.PlayDuration) / 60.0, 1));
+                .ToDictionary(g => g.Key, g => Math.Round(g.Sum(p => p.EffectivePlaySeconds) / 60.0, 1));
 
             // Calculate daily play counts for improved chart
             DailyPlayCounts = plays
@@ -334,11 +334,11 @@ namespace MusicBeeWrapped
             // Calculate monthly listening hours for overview
             MonthlyListeningHours = plays
                 .GroupBy(p => p.MonthYear)
-                .ToDictionary(g => g.Key, g => Math.Round(g.Sum(p => p.PlayDuration) / 3600.0, 1));
+                .ToDictionary(g => g.Key, g => Math.Round(g.Sum(p => p.EffectivePlaySeconds) / 3600.0, 1));
 
             // Calculate weekend vs weekday ratio
-            var weekendMinutes = plays.Where(p => p.IsWeekend).Sum(p => p.PlayDuration) / 60.0;
-            var weekdayMinutes = plays.Where(p => !p.IsWeekend).Sum(p => p.PlayDuration) / 60.0;
+            var weekendMinutes = plays.Where(p => p.IsWeekend).Sum(p => p.EffectivePlaySeconds) / 60.0;
+            var weekdayMinutes = plays.Where(p => !p.IsWeekend).Sum(p => p.EffectivePlaySeconds) / 60.0;
             
             WeekendVsWeekdayRatio = weekdayMinutes > 0 ? Math.Round(weekendMinutes / weekdayMinutes, 2) : 0;
         }

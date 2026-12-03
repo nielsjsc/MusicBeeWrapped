@@ -57,8 +57,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
                     .FirstOrDefault();
 
                 string primaryAlbum = topAlbumGroup != null ? topAlbumGroup.Key : "";
-                var samplePlayForArt = (topAlbumGroup != null ? topAlbumGroup.FirstOrDefault() : null) ?? artistPlays.FirstOrDefault();
-                string coverUri = Artwork.GetTrackArtworkDataUri(samplePlayForArt, 300);
+                string coverUri = Artwork.GetArtistArtworkDataUri(yearPlays, artistName, primaryAlbum, 300);
 
                 var topArtistTracks = artistPlays
                     .Where(p => !string.IsNullOrEmpty(p.Title))

@@ -71,7 +71,7 @@ namespace MusicBeeWrapped.Services.UI
                             (string.IsNullOrEmpty(artist) || string.Equals((p.Artist ?? "").Trim(), artist.Trim(), StringComparison.OrdinalIgnoreCase)))
                 .Select(p => p.FileUrl)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Take(5);
+                .Take(15);
 
             foreach (var fileUrl in candidates)
             {
@@ -100,6 +100,112 @@ namespace MusicBeeWrapped.Services.UI
             }
 
             _cache[cacheKey] = null;
+            return null;
+        }
+
+        /// <summary>
+        /// Resolves artwork for a track by trying the primary play first, then other plays
+        /// of the same song, and finally other tracks on the same album.
+        /// </summary>
+        public string GetTrackArtworkDataUri(IEnumerable<TrackPlay> allPlays, TrackPlay primaryPlay, int maxDimension = 380)
+        {
+            if (primaryPlay == null) return null;
+
+            string direct = GetTrackArtworkDataUri(primaryPlay, maxDimension);
+            if (!string.IsNullOrEmpty(direct) || allPlays == null)
+                return direct;
+
+            var sameTrackCandidates = allPlays
+                .Where(p => !string.IsNullOrWhiteSpace(p.FileUrl) &&
+                            !string.Equals(p.FileUrl, primaryPlay.FileUrl, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals((p.Title ?? "").Trim(), (primaryPlay.Title ?? "").Trim(), StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals((p.Artist ?? "").Trim(), (primaryPlay.Artist ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
+                .Select(p => p.FileUrl)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(10);
+
+            foreach (var fileUrl in sameTrackCandidates)
+            {
+                var uri = TryExtractFromFileUrl(fileUrl, maxDimension);
+                if (!string.IsNullOrEmpty(uri))
+                {
+                    if (!string.IsNullOrWhiteSpace(primaryPlay.Album))
+                        _cache[$"{primaryPlay.Artist ?? ""}|||{primaryPlay.Album}"] = uri;
+                    return uri;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(primaryPlay.Album))
+            {
+                return GetAlbumArtworkDataUri(allPlays, primaryPlay.Artist, primaryPlay.Album, maxDimension);
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Resolves artwork for an artist by trying their preferred album first,
+        /// then falling back to any other existing track/album by that artist.
+        /// </summary>
+        public string GetArtistArtworkDataUri(IEnumerable<TrackPlay> plays, string artist, string preferredAlbum = null, int maxDimension = 300)
+        {
+            if (plays == null || string.IsNullOrWhiteSpace(artist)) return null;
+
+            string cacheKey = $"artist|||{artist.Trim()}|||{maxDimension}";
+            if (_cache.TryGetValue(cacheKey, out var cached))
+            {
+                return cached;
+            }
+
+            if (!string.IsNullOrWhiteSpace(preferredAlbum))
+            {
+                string albumUri = GetAlbumArtworkDataUri(plays, artist, preferredAlbum, maxDimension);
+                if (!string.IsNullOrEmpty(albumUri))
+                {
+                    _cache[cacheKey] = albumUri;
+                    return albumUri;
+                }
+            }
+
+            var artistCandidates = plays
+                .Where(p => !string.IsNullOrWhiteSpace(p.FileUrl) &&
+                            string.Equals((p.Artist ?? "").Trim(), artist.Trim(), StringComparison.OrdinalIgnoreCase))
+                .Select(p => p.FileUrl)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(20);
+
+            foreach (var fileUrl in artistCandidates)
+            {
+                var uri = TryExtractFromFileUrl(fileUrl, maxDimension);
+                if (!string.IsNullOrEmpty(uri))
+                {
+                    _cache[cacheKey] = uri;
+                    return uri;
+                }
+            }
+
+            _cache[cacheKey] = null;
+            return null;
+        }
+
+        private string TryExtractFromFileUrl(string fileUrl, int maxDimension)
+        {
+            try
+            {
+                string resolved = ResolveAudioFilePath(fileUrl);
+                if (!string.IsNullOrEmpty(resolved))
+                {
+                    byte[] rawBytes = ExtractEmbeddedArtworkBytes(resolved)
+                                   ?? FindFolderArtworkBytes(resolved);
+                    if (rawBytes != null && rawBytes.Length > 64)
+                    {
+                        return ConvertToThumbnailDataUri(rawBytes, maxDimension);
+                    }
+                }
+            }
+            catch
+            {
+            }
             return null;
         }
 
@@ -313,13 +419,24 @@ namespace MusicBeeWrapped.Services.UI
                 string dir = Path.GetDirectoryName(audioFilePath);
                 if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return null;
 
-                string[] commonNames = { "cover.jpg", "folder.jpg", "front.jpg", "album.jpg", "cover.png", "folder.png" };
+                string[] commonNames = { "cover.jpg", "folder.jpg", "front.jpg", "album.jpg", "cover.jpeg", "folder.jpeg", "cover.png", "folder.png" };
                 foreach (var name in commonNames)
                 {
                     string candidate = Path.Combine(dir, name);
                     if (File.Exists(candidate))
                     {
                         return File.ReadAllBytes(candidate);
+                    }
+                }
+
+                // Fallback to any non-tiny image in the album folder
+                foreach (var pattern in new[] { "*.jpg", "*.jpeg", "*.png" })
+                {
+                    var match = Directory.GetFiles(dir, pattern, SearchOption.TopDirectoryOnly)
+                        .FirstOrDefault(f => new FileInfo(f).Length > 2048);
+                    if (!string.IsNullOrEmpty(match))
+                    {
+                        return File.ReadAllBytes(match);
                     }
                 }
             }

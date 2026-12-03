@@ -45,7 +45,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
                 ? firstMatch.Album
                 : "";
 
-            var coverDataUri = Artwork.GetTrackArtworkDataUri(firstMatch, 460);
+            var coverDataUri = Artwork.GetTrackArtworkDataUri(yearPlays, firstMatch, 460);
 
             double totalSeconds = matchingPlays.Any()
                 ? matchingPlays.Sum(p => GetActualSeconds(p))

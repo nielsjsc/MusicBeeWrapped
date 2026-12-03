@@ -55,8 +55,8 @@ namespace MusicBeeWrapped.Services.UI.Slides
         protected int GetActualSeconds(TrackPlay play)
         {
             if (play == null) return 0;
-            if (play.PlayDuration > 0) return play.PlayDuration;
-            if (play.Duration > 0) return play.Duration;
+            if (play.EffectivePlaySeconds > 0) return play.EffectivePlaySeconds;
+            if (play.Duration > 0) return (int)Math.Ceiling(play.Duration / 1000.0);
             return 210;
         }
 

@@ -33,7 +33,7 @@ namespace MusicBeePlugin.Services
         private CapturedTrackMetadata _currentTrackMetadata;
         private DateTime _trackStartTime;
         private DateTime _pauseStartTime;
-        private TimeSpan _accumulatedPlayTime;
+        private TimeSpan _accumulatedPauseTime;
         private bool _isTrackingActive;
         private DateTime _lastFiveSecondCheck;
         private bool _recordedByFiveSecondRule;
@@ -127,7 +127,10 @@ namespace MusicBeePlugin.Services
                 if (_pauseStartTime != default(DateTime))
                 {
                     var pauseDuration = DateTime.Now - _pauseStartTime;
-                    _accumulatedPlayTime += pauseDuration;
+                    if (pauseDuration > TimeSpan.Zero)
+                    {
+                        _accumulatedPauseTime += pauseDuration;
+                    }
                     _pauseStartTime = default(DateTime);
                 }
 
@@ -166,7 +169,7 @@ namespace MusicBeePlugin.Services
             _currentTrackMetadata = CaptureTrackMetadata(trackUrl);
             _trackStartTime = DateTime.Now;
             _pauseStartTime = default(DateTime);
-            _accumulatedPlayTime = TimeSpan.Zero;
+            _accumulatedPauseTime = TimeSpan.Zero;
             _isTrackingActive = true;
             _lastFiveSecondCheck = DateTime.Now;
             _recordedByFiveSecondRule = false;
@@ -177,7 +180,7 @@ namespace MusicBeePlugin.Services
             _currentTrackMetadata = null;
             _trackStartTime = default(DateTime);
             _pauseStartTime = default(DateTime);
-            _accumulatedPlayTime = TimeSpan.Zero;
+            _accumulatedPauseTime = TimeSpan.Zero;
             _isTrackingActive = false;
             _lastFiveSecondCheck = default(DateTime);
             _recordedByFiveSecondRule = false;
@@ -205,7 +208,7 @@ namespace MusicBeePlugin.Services
                     Year = _currentTrackMetadata.Year ?? DateTime.Now.Year.ToString(),
                     Duration = _currentTrackMetadata.Duration,
                     PlayedAt = _trackStartTime,
-                    PlayDuration = (int)actualPlayDuration.TotalSeconds,
+                    PlayDuration = CapPlayDuration((int)actualPlayDuration.TotalSeconds, _currentTrackMetadata.Duration),
                     PlaylistName = _currentTrackMetadata.PlaylistName,
                     ListeningMode = _currentTrackMetadata.ListeningMode
                 };
@@ -230,14 +233,30 @@ namespace MusicBeePlugin.Services
                 return TimeSpan.Zero;
 
             TimeSpan totalElapsed = DateTime.Now - _trackStartTime;
+            TimeSpan actual;
 
             if (_pauseStartTime != default(DateTime))
             {
                 TimeSpan currentPauseDuration = DateTime.Now - _pauseStartTime;
-                return totalElapsed - _accumulatedPlayTime - currentPauseDuration;
+                actual = totalElapsed - _accumulatedPauseTime - currentPauseDuration;
+            }
+            else
+            {
+                actual = totalElapsed - _accumulatedPauseTime;
             }
 
-            return totalElapsed - _accumulatedPlayTime;
+            return actual > TimeSpan.Zero ? actual : TimeSpan.Zero;
+        }
+
+        private static int CapPlayDuration(int actualSeconds, int trackDurationMs)
+        {
+            if (actualSeconds <= 0) return 0;
+            if (trackDurationMs > 0)
+            {
+                int maxTrackSeconds = (int)Math.Ceiling(trackDurationMs / 1000.0);
+                return Math.Min(actualSeconds, Math.Max(maxTrackSeconds, 1));
+            }
+            return Math.Min(actualSeconds, 3600);
         }
 
         /// <summary>
@@ -334,7 +353,7 @@ namespace MusicBeePlugin.Services
                     Year = _currentTrackMetadata.Year,
                     Duration = _currentTrackMetadata.Duration,
                     PlayedAt = _trackStartTime,
-                    PlayDuration = (int)actualPlayDuration.TotalSeconds,
+                    PlayDuration = CapPlayDuration((int)actualPlayDuration.TotalSeconds, _currentTrackMetadata.Duration),
                     PlaylistName = _currentTrackMetadata.PlaylistName,
                     ListeningMode = _currentTrackMetadata.ListeningMode
                 };

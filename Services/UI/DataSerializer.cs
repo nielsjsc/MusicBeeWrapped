@@ -16,8 +16,8 @@ namespace MusicBeeWrapped.Services.UI
         private static int GetActualSeconds(TrackPlay p)
         {
             if (p == null) return 0;
-            if (p.PlayDuration > 0) return p.PlayDuration;
-            if (p.Duration > 0) return p.Duration;
+            if (p.EffectivePlaySeconds > 0) return p.EffectivePlaySeconds;
+            if (p.Duration > 0) return (int)Math.Ceiling(p.Duration / 1000.0);
             return 210;
         }
 

@@ -123,7 +123,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
                 if (seenAlbums.Contains(albumKey)) continue;
                 seenAlbums.Add(albumKey);
 
-                string uri = play != null ? Artwork.GetTrackArtworkDataUri(play, 360) : null;
+                string uri = play != null ? Artwork.GetTrackArtworkDataUri(yearPlays, play, 360) : null;
                 result.Add(new MosaicItem
                 {
                     Title = play != null && !string.IsNullOrWhiteSpace(play.Album) ? play.Album : title,

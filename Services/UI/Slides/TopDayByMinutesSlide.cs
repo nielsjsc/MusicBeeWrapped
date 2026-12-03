@@ -51,7 +51,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
 
             var topDaySongPlay = topDaySongGroup?.FirstOrDefault() ?? topDayPlays.FirstOrDefault();
             var topDaySongTitle = topDaySongPlay != null ? EscapeHtml(topDaySongPlay.Title) : "—";
-            var topDayCoverUri = Artwork.GetTrackArtworkDataUri(topDaySongPlay, 380);
+            var topDayCoverUri = Artwork.GetTrackArtworkDataUri(yearPlays, topDaySongPlay, 380);
 
             // 2. 24-Hour Distribution
             var hourlyCounts = new int[24];

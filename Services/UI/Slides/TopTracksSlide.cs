@@ -39,7 +39,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
                     string.Equals(p.Title, title, StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(p.Artist, artist, StringComparison.OrdinalIgnoreCase));
 
-                string coverUri = Artwork.GetTrackArtworkDataUri(samplePlay, 150);
+                string coverUri = Artwork.GetTrackArtworkDataUri(yearPlays, samplePlay, 150);
 
                 return new
                 {

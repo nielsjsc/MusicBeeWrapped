@@ -50,8 +50,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
                     .FirstOrDefault();
 
                 string topArtist = topArtistGroup != null ? topArtistGroup.Key : "—";
-                var samplePlay = topArtistGroup?.FirstOrDefault();
-                string coverUri = samplePlay != null ? Artwork.GetTrackArtworkDataUri(samplePlay, 140) : null;
+                string coverUri = topArtistGroup != null ? Artwork.GetArtistArtworkDataUri(yearPlays, topArtist, null, 140) : null;
 
                 string mName = new DateTime(year, m, 1).ToString("MMM", CultureInfo.InvariantCulture).ToUpperInvariant();
                 monthlyData.Add((m, mName, count, hours, topArtist, coverUri));

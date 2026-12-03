@@ -37,7 +37,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
                 string.Equals(p.Title, topTrackTitle, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(p.Artist, topTrackArtist, StringComparison.OrdinalIgnoreCase))
                 ?? yearPlays.FirstOrDefault();
-            var colophonCoverUri = Artwork.GetTrackArtworkDataUri(heroPlay, 220);
+            var colophonCoverUri = Artwork.GetTrackArtworkDataUri(yearPlays, heroPlay, 220);
 
             var top50 = GetTop50Tracks(yearPlays, stats);
             var top50RowsHtml = string.Join("\n", top50.Select((t, idx) => $@"

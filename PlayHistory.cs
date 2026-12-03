@@ -18,7 +18,26 @@ namespace MusicBeeWrapped
         public int Duration { get; set; } // Track duration in seconds
         public DateTime PlayedAt { get; set; }
         public int PlayDuration { get; set; } // Actual seconds listened
-        public double CompletionPercentage => Duration > 0 ? (double)PlayDuration / Duration * 100 : 0;
+        public double CompletionPercentage => Duration > 0 ? (double)EffectivePlaySeconds / (Duration / 1000.0) * 100 : 0;
+
+        /// <summary>
+        /// Returns PlayDuration sanitized against the track's actual Duration (in ms)
+        /// so sleep/pause anomalies cannot inflate daily or yearly listening totals.
+        /// </summary>
+        [XmlIgnore]
+        public int EffectivePlaySeconds
+        {
+            get
+            {
+                if (PlayDuration <= 0) return 0;
+                if (Duration > 0)
+                {
+                    int trackSeconds = (int)Math.Ceiling(Duration / 1000.0);
+                    return Math.Min(PlayDuration, Math.Max(trackSeconds, 1));
+                }
+                return Math.Min(PlayDuration, 3600);
+            }
+        }
         
         // New enhanced tracking fields
         public string PlaylistName { get; set; } // Which playlist track came from
