@@ -80,12 +80,57 @@ namespace MusicBeeWrapped.Services.UI.Slides
                         </div>
                     </div>
 
-                    <div class='collage-grid'>
+                    <div id='album-collage-grid' class='collage-grid' data-album-count='{albums.Count}'>
                         {tilesHtml}
                     </div>
                 </div>";
 
             return WrapInSlideContainer(content);
+        }
+
+        public override string GenerateJavaScript(WrappedStatistics stats, int year)
+        {
+            return @"
+        (function initCollageFit() {
+            function fitCollageGrid() {
+                const grid = document.getElementById('album-collage-grid');
+                if (!grid) return;
+                const count = parseInt(grid.getAttribute('data-album-count') || '0', 10);
+                if (!count) return;
+
+                const rect = grid.getBoundingClientRect();
+                const W = rect.width || Math.min(1080, window.innerWidth - 72);
+                const H = Math.max(220, window.innerHeight - rect.top - 90);
+                const gap = 4;
+
+                let bestSize = 24;
+                let bestCols = Math.ceil(Math.sqrt(count));
+
+                for (let cols = 1; cols <= count; cols++) {
+                    const rows = Math.ceil(count / cols);
+                    const tileW = Math.floor((W - gap * (cols - 1)) / cols);
+                    const tileH = Math.floor((H - gap * (rows - 1)) / rows);
+                    const size = Math.min(tileW, tileH);
+                    if (size > bestSize) {
+                        bestSize = size;
+                        bestCols = cols;
+                    }
+                }
+
+                bestSize = Math.max(18, Math.min(140, bestSize));
+                grid.style.gridTemplateColumns = `repeat(${bestCols}, ${bestSize}px)`;
+                grid.style.gridAutoRows = `${bestSize}px`;
+                grid.style.gap = `${gap}px`;
+            }
+
+            document.addEventListener('DOMContentLoaded', fitCollageGrid);
+            window.addEventListener('resize', fitCollageGrid);
+            document.addEventListener('slideChanged', (e) => {
+                if (e.detail && e.detail.slideElement && e.detail.slideElement.getAttribute('data-slide-id') === 'album-collage') {
+                    setTimeout(fitCollageGrid, 20);
+                }
+            });
+        })();";
         }
 
         public override string GenerateCSS()
@@ -133,27 +178,18 @@ namespace MusicBeeWrapped.Services.UI.Slides
 
         .collage-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, 88px);
-            grid-auto-rows: 88px;
-            justify-content: space-between;
-            gap: 8px;
-            max-height: calc(100vh - 235px);
-            overflow-y: auto;
-            padding-right: 4px;
-        }
-
-        .collage-grid::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .collage-grid::-webkit-scrollbar-thumb {
-            background: var(--rule);
+            grid-template-columns: repeat(auto-fill, 46px);
+            grid-auto-rows: 46px;
+            justify-content: center;
+            align-content: start;
+            gap: 4px;
+            overflow: hidden;
         }
 
         .collage-tile {
             position: relative;
-            width: 88px;
-            height: 88px;
+            width: 100%;
+            height: 100%;
             border: 1px solid var(--rule);
             background: var(--bg-card);
             padding: 0;
@@ -224,14 +260,8 @@ namespace MusicBeeWrapped.Services.UI.Slides
         }
 
         @media (max-width: 680px) {
-            .collage-grid {
-                grid-template-columns: repeat(auto-fill, 68px);
-                grid-auto-rows: 68px;
-                gap: 6px;
-            }
-            .collage-tile {
-                width: 68px;
-                height: 68px;
+            .collage-tile-overlay {
+                display: none;
             }
         }";
         }
