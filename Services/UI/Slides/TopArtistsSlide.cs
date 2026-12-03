@@ -96,7 +96,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
             {
                 var trackRows = a.TopTracks.Any()
                     ? string.Join("\n", a.TopTracks.Select((t, tIdx) => $@"
-                        <div class='dossier-cut-row'>
+                        <div class='dossier-cut-row is-expandable' data-expand-track='{EscapeHtml(t.Title)}' data-expand-artist='{EscapeHtml(a.Name)}'>
                             <span class='cut-idx'>0{tIdx + 1}</span>
                             <span class='cut-title'>{EscapeHtml(t.Title)}</span>
                             <span class='cut-plays'>{t.Count:N0}</span>
@@ -106,10 +106,12 @@ namespace MusicBeeWrapped.Services.UI.Slides
                 return $@"
                 <div class='artist-dossier-sheet {(idx == 0 ? "active" : "")}' data-artist-panel='{idx}'>
                     <div class='dossier-top'>
-                        {RenderCoverArt(a.CoverUri, a.Name, a.PrimaryAlbum, "sleeve-frame dossier-hero-sleeve")}
+                        <div class='is-expandable' data-expand-artist='{EscapeHtml(a.Name)}' title='Click for full artist profile'>
+                            {RenderCoverArt(a.CoverUri, a.Name, a.PrimaryAlbum, "sleeve-frame dossier-hero-sleeve")}
+                        </div>
                         <div class='dossier-headline'>
                             <div class='liner-kicker'>#{a.Rank:00} ARTIST</div>
-                            <h2 class='dossier-artist-name'>{EscapeHtml(a.Name)}</h2>
+                            <h2 class='dossier-artist-name is-expandable' data-expand-artist='{EscapeHtml(a.Name)}' title='Click for full artist profile'>{EscapeHtml(a.Name)}</h2>
                         </div>
                     </div>
 
@@ -119,8 +121,8 @@ namespace MusicBeeWrapped.Services.UI.Slides
                             <div class='dossier-val'>{a.Plays:N0}</div>
                         </div>
                         <div class='dossier-cell'>
-                            <span class='mono-label'>HOURS</span>
-                            <div class='dossier-val'>{a.Hours:F1}</div>
+                            <span class='mono-label'>MINUTES</span>
+                            <div class='dossier-val'>{Math.Round(a.Hours * 60):N0}</div>
                         </div>
                         <div class='dossier-cell'>
                             <span class='mono-label'>SONGS</span>

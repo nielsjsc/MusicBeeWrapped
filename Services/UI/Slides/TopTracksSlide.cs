@@ -57,7 +57,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
             string RenderRows(IEnumerable<dynamic> rows)
             {
                 return string.Join("\n", rows.Select(t => $@"
-                    <div class='lp-track-row {(t.Rank == 1 ? "is-lead" : "")}'>
+                    <div class='lp-track-row is-expandable {(t.Rank == 1 ? "is-lead" : "")}' data-expand-track='{EscapeHtml(t.Title)}' data-expand-artist='{EscapeHtml(t.Artist)}' title='Click to inspect song'>
                         <span class='lp-track-num'>{t.Rank:00}</span>
                         {RenderCoverArt((string)t.CoverUri, (string)t.Title, (string)t.Artist, "sleeve-frame lp-thumb-sleeve")}
                         <div class='lp-track-meta'>

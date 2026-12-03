@@ -216,6 +216,7 @@ namespace MusicBeeWrapped.Services.UI
             dataObject.AppendLine($"            rangeStart: {rangeStartStr},");
             dataObject.AppendLine($"            rangeEnd: {rangeEndStr},");
             dataObject.AppendLine($"            totalTracks: {stats.TotalTracks},");
+            dataObject.AppendLine($"            totalMinutes: {stats.TotalMinutes},");
             dataObject.AppendLine($"            totalHours: {stats.TotalHours.ToString("F1", CultureInfo.InvariantCulture)},");
             dataObject.AppendLine($"            totalArtists: {stats.TotalUniqueArtists},");
             dataObject.AppendLine($"            totalAlbums: {stats.TotalUniqueAlbums},");
@@ -231,7 +232,8 @@ namespace MusicBeeWrapped.Services.UI
             dataObject.AppendLine($"            monthlyHours: {SerializeMonthlyHours(stats.MonthlyListeningHours)},");
             dataObject.AppendLine($"            weekendRatio: {stats.WeekendVsWeekdayRatio.ToString("F2", CultureInfo.InvariantCulture)},");
             dataObject.AppendLine($"            firstPlay: {SerializePlayData(firstPlay)},");
-            dataObject.AppendLine($"            lastPlay: {SerializePlayData(lastPlay)}");
+            dataObject.AppendLine($"            lastPlay: {SerializePlayData(lastPlay)},");
+            dataObject.AppendLine($"            plays: {SerializeCompactPlays(yearPlays)}");
             dataObject.AppendLine("        };");
             dataObject.AppendLine($"        window.top50Tracks = {SerializeTop50ForExport(yearPlays)};");
 
@@ -267,6 +269,24 @@ namespace MusicBeeWrapped.Services.UI
                     $"{{\"title\":\"{EscapeJsonString(t.Title)}\",\"artist\":\"{EscapeJsonString(t.Artist)}\",\"filePath\":\"{EscapeJsonString(t.FilePath)}\",\"duration\":{t.Duration},\"count\":{t.Count}}}");
 
             return $"[{string.Join(",", items)}]";
+        }
+
+        private string SerializeCompactPlays(List<TrackPlay> yearPlays)
+        {
+            if (yearPlays == null || !yearPlays.Any()) return "[]";
+
+            var rows = yearPlays.Select(p =>
+            {
+                int sec = GetActualSeconds(p);
+                int skipped = (p.Duration > 0 && p.IsSkipped) ? 1 : 0;
+                return $"[\"{p.PlayedAt:yyyy-MM-dd}\",\"{p.PlayedAt:HH:mm}\",{p.PlayedAt.Hour}," +
+                       $"\"{EscapeJsonString(p.Artist ?? "Unknown")}\"," +
+                       $"\"{EscapeJsonString(p.Title ?? "Unknown")}\"," +
+                       $"\"{EscapeJsonString(p.Album ?? "Unknown")}\"," +
+                       $"{sec},{skipped}]";
+            });
+
+            return $"[{string.Join(",", rows)}]";
         }
     }
 }

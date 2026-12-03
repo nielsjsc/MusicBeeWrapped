@@ -51,10 +51,10 @@ namespace MusicBeeWrapped.Services.UI.Slides
                 string coverUri = Artwork.GetAlbumArtworkDataUri(yearPlays, artistName, albumName, 360);
 
                 return $@"
-                    <div class='shelf-lp-card'>
+                    <div class='shelf-lp-card is-expandable' data-expand-album='{EscapeHtml(albumName)}' data-expand-artist='{EscapeHtml(artistName)}' title='Click to view tracklist'>
                         <div class='shelf-lp-top'>
                             <span class='mono-label'>0{idx + 1}</span>
-                            <span class='shelf-lp-hrs'>{hours:F1} HRS</span>
+                            <span class='shelf-lp-hrs'>{Math.Round(hours * 60):N0} MIN</span>
                         </div>
                         {RenderCoverArt(coverUri, albumName, artistName, "sleeve-frame shelf-lp-sleeve")}
                         <div class='shelf-lp-meta'>

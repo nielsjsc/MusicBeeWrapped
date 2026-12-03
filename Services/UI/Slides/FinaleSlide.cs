@@ -14,7 +14,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
     {
         public override string SlideId => "finale";
         public override string SlideTitle => "Summary";
-        public override int SlideOrder => 8;
+        public override int SlideOrder => 9;
         public override string AccentTheme => "colophon";
 
         public override string GenerateHTML(WrappedStatistics stats, PlayHistory playHistory, int year)
@@ -41,7 +41,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
 
             var top50 = GetTop50Tracks(yearPlays, stats);
             var top50RowsHtml = string.Join("\n", top50.Select((t, idx) => $@"
-                <div class='master-tape-row' data-search='{EscapeHtml((t.Title + " " + t.Artist + " " + t.Album).ToLowerInvariant())}'>
+                <div class='master-tape-row is-expandable' data-expand-track='{EscapeHtml(t.Title)}' data-expand-artist='{EscapeHtml(t.Artist)}' data-search='{EscapeHtml((t.Title + " " + t.Artist + " " + t.Album).ToLowerInvariant())}'>
                     <span class='tape-idx'>{(idx + 1):00}</span>
                     <div class='tape-main'>
                         <span class='tape-title'>{EscapeHtml(t.Title)}</span>
@@ -73,8 +73,8 @@ namespace MusicBeeWrapped.Services.UI.Slides
 
                         <div class='colophon-metrics'>
                             <div class='c-metric'>
-                                <span>HOURS</span>
-                                <strong>{stats.TotalHours:N1}</strong>
+                                <span>MINUTES</span>
+                                <strong>{stats.TotalMinutes:N0}</strong>
                             </div>
                             <div class='c-metric'>
                                 <span>PLAYS</span>

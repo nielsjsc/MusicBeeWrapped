@@ -156,6 +156,21 @@ namespace MusicBeeWrapped.Services.UI
             }
             html.AppendLine("    </main>");
 
+            // Shared Slide-Out Detail Drawer
+            html.AppendLine("    <div id=\"detail-drawer\" class=\"detail-drawer\" aria-hidden=\"true\">");
+            html.AppendLine("        <div class=\"drawer-backdrop\" data-drawer-close></div>");
+            html.AppendLine("        <aside class=\"drawer-panel\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Details\">");
+            html.AppendLine("            <div class=\"drawer-topbar\">");
+            html.AppendLine("                <div class=\"drawer-nav-left\">");
+            html.AppendLine("                    <button type=\"button\" id=\"drawer-back-btn\" class=\"drawer-action-btn\" hidden>← Back</button>");
+            html.AppendLine("                    <span id=\"drawer-kicker\" class=\"mono-label\">DETAILS</span>");
+            html.AppendLine("                </div>");
+            html.AppendLine("                <button type=\"button\" id=\"drawer-close-btn\" class=\"drawer-close-btn\" data-drawer-close aria-label=\"Close\">×</button>");
+            html.AppendLine("            </div>");
+            html.AppendLine("            <div id=\"drawer-body\" class=\"drawer-body\"></div>");
+            html.AppendLine("        </aside>");
+            html.AppendLine("    </div>");
+
             // Bottom Navigation Bar
             html.AppendLine("    <footer id=\"nav-controls\">");
             html.AppendLine("        <button id=\"prev-btn\" class=\"nav-btn\" disabled aria-label=\"Previous\" title=\"Previous (Left Arrow)\">←</button>");

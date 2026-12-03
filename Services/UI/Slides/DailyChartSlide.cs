@@ -16,7 +16,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
     {
         public override string SlideId => "daily-chart";
         public override string SlideTitle => "Timeline";
-        public override int SlideOrder => 7;
+        public override int SlideOrder => 8;
         public override bool RequiresChartRendering => true;
         public override string AccentTheme => "newsprint";
 
@@ -69,10 +69,10 @@ namespace MusicBeeWrapped.Services.UI.Slides
                     : "<div class='almanac-empty-box'>—</div>";
 
                 monthCards.Add($@"
-                    <div class='almanac-cell {(isPeak ? "is-peak" : "")} {(isEmpty ? "is-empty" : "")}'>
+                    <div class='almanac-cell {(isEmpty ? "" : "is-expandable")} {(isPeak ? "is-peak" : "")} {(isEmpty ? "is-empty" : "")}' {(isEmpty ? "" : $"data-expand-month='{m.Month}' title='Click to view {m.Name} breakdown'")}>
                         <div class='almanac-cell-top'>
                             <span class='almanac-mname'>{m.Name}</span>
-                            <span class='almanac-hrs'>{m.Hours:F1} hrs</span>
+                            <span class='almanac-hrs'>{Math.Round(m.Hours * 60):N0} min</span>
                         </div>
                         <div class='almanac-cell-body'>
                             {artHtml}
@@ -121,9 +121,9 @@ namespace MusicBeeWrapped.Services.UI.Slides
                                 <strong>{stats.TotalHours:N1} hours</strong> across <strong>{activeDays} active days</strong> · Longest streak: <strong>{stats.LongestListeningStreak} days</strong>
                             </div>
                             <div class='chronicle-controls'>
-                                <button type='button' class='ink-mode-btn active' data-chart-mode='minutes'>MINUTES</button>
+                                <button type='button' class='ink-mode-btn' data-chart-mode='minutes'>MINUTES</button>
                                 <button type='button' class='ink-mode-btn' data-chart-mode='plays'>PLAYS</button>
-                                <button type='button' class='ink-mode-btn' data-chart-mode='rolling'>7-DAY AVG</button>
+                                <button type='button' class='ink-mode-btn active' data-chart-mode='rolling'>7-DAY AVG</button>
                             </div>
                         </div>
                         <div class='chronicle-canvas-wrap'>
@@ -141,7 +141,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
         {
             return @"
         (function() {
-            let chartMode = 'minutes';
+            let chartMode = 'rolling';
             let pointsCache = [];
 
             function parseLocalIsoDate(str) {
@@ -304,10 +304,10 @@ namespace MusicBeeWrapped.Services.UI.Slides
                 const canvas = document.getElementById('daily-chart-canvas');
                 const readout = document.getElementById('daily-hover-readout');
                 if (canvas && readout) {
-                    canvas.addEventListener('mousemove', (e) => {
-                        if (!pointsCache.length) return;
+                    canvas.style.cursor = 'pointer';
+                    const findNearest = (clientX) => {
                         const r = canvas.getBoundingClientRect();
-                        const mx = e.clientX - r.left;
+                        const mx = clientX - r.left;
                         let nearest = pointsCache[0];
                         let bestDist = Math.abs(mx - nearest.x);
                         for (let i = 1; i < pointsCache.length; i++) {
@@ -317,11 +317,23 @@ namespace MusicBeeWrapped.Services.UI.Slides
                                 nearest = pointsCache[i];
                             }
                         }
+                        return nearest;
+                    };
+                    canvas.addEventListener('mousemove', (e) => {
+                        if (!pointsCache.length) return;
+                        const nearest = findNearest(e.clientX);
                         const dateStr = nearest.dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
                         const artistInfo = nearest.topArtist && nearest.topArtist !== 'Unknown'
                             ? ` · <strong>${nearest.topArtist}</strong>`
                             : '';
-                        readout.innerHTML = `<span class='mono-label'>${dateStr.toUpperCase()}</span> — <strong>${nearest.mins} mins</strong> (${nearest.plays} plays)${artistInfo}`;
+                        readout.innerHTML = `<span class='mono-label'>${dateStr.toUpperCase()}</span> — <strong>${nearest.mins} mins</strong> (${nearest.plays} plays)${artistInfo} · <span style='color:var(--accent)'>Click for plays</span>`;
+                    });
+                    canvas.addEventListener('click', (e) => {
+                        if (!pointsCache.length || !window.WrappedDrawer) return;
+                        const nearest = findNearest(e.clientX);
+                        if (nearest && nearest.dateStr) {
+                            window.WrappedDrawer.openDay(nearest.dateStr);
+                        }
                     });
                 }
 

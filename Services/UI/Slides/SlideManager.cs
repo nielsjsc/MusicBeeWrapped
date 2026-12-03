@@ -37,9 +37,10 @@ namespace MusicBeeWrapped.Services.UI.Slides
             RegisterSlide(new TopTracksSlide());                // 3. Top 5 songs
             RegisterSlide(new TopArtistsSlide());               // 4. Top 5 artists            
             // Additional slides
-            RegisterSlide(new ObsessionPeriodsSlide());         // 6. Musical obsessions
-            RegisterSlide(new DailyChartSlide());               // 7. Daily Chart
-            RegisterSlide(new FinaleSlide());                   // 8. Finale
+            RegisterSlide(new ObsessionPeriodsSlide());         // 6. Top Albums & Genres
+            RegisterSlide(new AlbumCollageSlide());           // 7. Album Collage
+            RegisterSlide(new DailyChartSlide());               // 8. Daily Chart
+            RegisterSlide(new FinaleSlide());                   // 9. Finale
         }
 
         /// <summary>

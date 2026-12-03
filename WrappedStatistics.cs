@@ -12,6 +12,7 @@ namespace MusicBeeWrapped
         public int TotalUniqueArtists { get; private set; }
         public int TotalUniqueAlbums { get; private set; }
         public double TotalHours { get; private set; }
+        public int TotalMinutes { get; private set; }
         public double AverageTracksPerDay { get; private set; }
         public double AverageHoursPerMonth { get; private set; }
         
@@ -123,7 +124,9 @@ namespace MusicBeeWrapped
             TotalTracks = plays.Count;
             TotalUniqueArtists = plays.Select(p => p.Artist).Distinct().Count();
             TotalUniqueAlbums = plays.Select(p => p.Album).Distinct().Count();
-            TotalHours = Math.Round(plays.Sum(p => p.EffectivePlaySeconds) / 3600.0, 1);
+            double totalSeconds = plays.Sum(p => (double)p.EffectivePlaySeconds);
+            TotalMinutes = (int)Math.Round(totalSeconds / 60.0);
+            TotalHours = Math.Round(totalSeconds / 3600.0, 1);
 
             int totalDays = Math.Max(1, (endDate.Date - startDate.Date).Days + 1);
             AverageTracksPerDay = Math.Round((double)TotalTracks / totalDays, 1);

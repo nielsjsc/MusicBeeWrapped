@@ -71,7 +71,7 @@ namespace MusicBeeWrapped.Services.UI.Slides
                 bool isPeak = h == peakHour && count > 0;
                 string label = h % 3 == 0 ? $"{h:00}" : "";
                 return $@"
-                    <div class='vu-col {(isPeak ? "is-peak" : "")}' title='{FormatHourLabel(h)}: {count:N0} plays'>
+                    <div class='vu-col is-expandable {(isPeak ? "is-peak" : "")}' data-expand-hour='{h}' title='{FormatHourLabel(h)}: {count:N0} plays — click for top songs'>
                         <div class='vu-track'>
                             <div class='vu-fill' style='height:{pct}%'></div>
                         </div>

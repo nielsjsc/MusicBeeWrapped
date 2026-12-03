@@ -19,22 +19,27 @@ namespace MusicBeeWrapped.Services.UI.Slides
         public override string GenerateHTML(WrappedStatistics stats, PlayHistory playHistory, int year)
         {
             var yearPlays = GetYearPlays(playHistory, year).OrderBy(p => p.PlayedAt).ToList();
-            var firstPlay = yearPlays.FirstOrDefault();
-            var lastPlay = yearPlays.LastOrDefault();
+            var topSongKv = stats.TopTracks != null && stats.TopTracks.Count > 0 ? stats.TopTracks[0] : default(KeyValuePair<string, int>);
+            string topSongText = "—", topSongCount = "", topSongTitleRaw = "", topSongArtistRaw = "";
+            if (!string.IsNullOrEmpty(topSongKv.Key))
+            {
+                var parts = topSongKv.Key.Split(new[] { " - " }, 2, StringSplitOptions.None);
+                topSongArtistRaw = parts.Length > 0 ? parts[0] : "";
+                topSongTitleRaw = parts.Length > 1 ? parts[1] : topSongKv.Key;
+                topSongText = parts.Length > 1
+                    ? $"{EscapeHtml(topSongTitleRaw)} — {EscapeHtml(topSongArtistRaw)}"
+                    : EscapeHtml(topSongKv.Key);
+                topSongCount = $"{topSongKv.Value:N0} plays";
+            }
 
-            var firstTrackText = firstPlay != null
-                ? $"{EscapeHtml(firstPlay.Title)} — {EscapeHtml(firstPlay.Artist)}"
-                : "—";
-            var firstDateText = firstPlay != null ? firstPlay.PlayedAt.ToString("MMM d") : "";
-
-            var lastTrackText = lastPlay != null
-                ? $"{EscapeHtml(lastPlay.Title)} — {EscapeHtml(lastPlay.Artist)}"
-                : "—";
-            var lastDateText = lastPlay != null ? lastPlay.PlayedAt.ToString("MMM d") : "";
+            var topArtistKv = stats.TopArtists != null && stats.TopArtists.Count > 0 ? stats.TopArtists[0] : default(KeyValuePair<string, int>);
+            string topArtistRaw = !string.IsNullOrEmpty(topArtistKv.Key) ? topArtistKv.Key : "";
+            string topArtistText = !string.IsNullOrEmpty(topArtistRaw) ? EscapeHtml(topArtistRaw) : "—";
+            string topArtistCount = !string.IsNullOrEmpty(topArtistRaw) ? $"{topArtistKv.Value:N0} plays" : "";
 
             var mosaicItems = BuildCoverMosaic(stats, yearPlays);
             var mosaicHtml = string.Join("\n", mosaicItems.Select(item =>
-                $"<div class='jacket-quad-item' title='{EscapeHtml(item.Title)} — {EscapeHtml(item.Artist)}'>" +
+                $"<div class='jacket-quad-item is-expandable' data-expand-album='{EscapeHtml(item.Title)}' data-expand-artist='{EscapeHtml(item.Artist)}' title='{EscapeHtml(item.Title)} — {EscapeHtml(item.Artist)}'>" +
                 $"{RenderCoverArt(item.DataUri, item.Title, item.Artist, "sleeve-frame jacket-quad-sleeve")}" +
                 $"</div>"));
 
@@ -51,34 +56,34 @@ namespace MusicBeeWrapped.Services.UI.Slides
                         </div>
 
                         <div class='welcome-ledger-grid'>
-                            <div class='welcome-ledger-cell'>
-                                <span class='mono-label'>HOURS</span>
-                                <div class='welcome-stat-num'>{stats.TotalHours:N0}</div>
+                            <div class='welcome-ledger-cell is-expandable' data-expand-summary='minutes' title='Click to view daily minutes'>
+                                <span class='mono-label'>MINUTES</span>
+                                <div class='welcome-stat-num'>{stats.TotalMinutes:N0}</div>
                             </div>
-                            <div class='welcome-ledger-cell'>
+                            <div class='welcome-ledger-cell is-expandable' data-expand-summary='plays' title='Click to view all top songs'>
                                 <span class='mono-label'>PLAYS</span>
                                 <div class='welcome-stat-num'>{stats.TotalTracks:N0}</div>
                             </div>
-                            <div class='welcome-ledger-cell'>
+                            <div class='welcome-ledger-cell is-expandable' data-expand-summary='artists' title='Click to view all artists ranked'>
                                 <span class='mono-label'>ARTISTS</span>
                                 <div class='welcome-stat-num'>{stats.TotalUniqueArtists:N0}</div>
                             </div>
-                            <div class='welcome-ledger-cell'>
+                            <div class='welcome-ledger-cell is-expandable' data-expand-summary='albums' title='Click to view all albums ranked'>
                                 <span class='mono-label'>ALBUMS</span>
                                 <div class='welcome-stat-num'>{stats.TotalUniqueAlbums:N0}</div>
                             </div>
                         </div>
 
                         <div class='welcome-bookends'>
-                            <div class='bookend-row'>
-                                <span class='bookend-stamp'>FIRST PLAY</span>
-                                <span class='bookend-track'>{firstTrackText}</span>
-                                <span class='bookend-date'>{firstDateText}</span>
+                            <div class='bookend-row is-expandable' data-expand-track='{EscapeHtml(topSongTitleRaw)}' data-expand-artist='{EscapeHtml(topSongArtistRaw)}' title='Click to inspect top song'>
+                                <span class='bookend-stamp'>TOP SONG</span>
+                                <span class='bookend-track'>{topSongText}</span>
+                                <span class='bookend-date'>{topSongCount}</span>
                             </div>
-                            <div class='bookend-row'>
-                                <span class='bookend-stamp'>LAST PLAY</span>
-                                <span class='bookend-track'>{lastTrackText}</span>
-                                <span class='bookend-date'>{lastDateText}</span>
+                            <div class='bookend-row is-expandable' data-expand-artist='{EscapeHtml(topArtistRaw)}' title='Click to inspect top artist'>
+                                <span class='bookend-stamp'>TOP ARTIST</span>
+                                <span class='bookend-track'>{topArtistText}</span>
+                                <span class='bookend-date'>{topArtistCount}</span>
                             </div>
                         </div>
                     </div>
